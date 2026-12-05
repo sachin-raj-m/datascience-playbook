@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Builder Mentor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--bg:#F4F6FA;--surface:#FFFFFF;--ink:#1B2430;--muted:#5A6676;--line:#E2E6EE;--soft:#EDF0F6;--link:#1D4ED8;
+--p1:#0F766E;--p2:#0E7490;--p3:#1D4ED8;--p4:#4338CA;--p5:#6D28D9;--p6:#7E22CE;--p7:#A21CAF;
+--head:'Space Grotesk','Inter',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+img{max-width:100%}
+.wrap{max-width:960px;margin:0 auto;padding-block:48px 72px}
+h1,h2,h3{font-family:var(--head);margin:0;letter-spacing:-0.01em;text-wrap:balance}
+.hero h1{font-size:clamp(32px,6vw,48px);line-height:1.05}
+.hero p{font-size:18px;color:var(--muted);max-width:620px;margin:16px 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:40px}
+.card{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px;text-decoration:none;color:inherit}
+.card:hover{border-color:var(--p1);box-shadow:0 6px 24px rgba(27,36,48,.07)}
+.card:focus-visible{outline:3px solid var(--p1);outline-offset:2px}
+.tag{align-self:flex-start;font-family:var(--head);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;padding:5px 12px;border-radius:999px}
+.card h2{font-size:24px}.card p{margin:0;color:var(--muted);font-size:15px}
+.go{margin-top:auto;font-weight:600;color:var(--link)}
+.note{margin-top:40px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 24px}
+.note h3{font-size:17px;margin-bottom:8px}.note p{margin:0 0 8px;font-size:15px;color:var(--muted)}
+.note ol{margin:0;padding-left:20px;font-size:15px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+footer{margin-top:40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<h1>Data Builder — Mentor</h1>
+<p>Follow each learner's progress from their public tracker, and keep your reviews and gate decisions private to you.</p>
+</header>
+
+<div class="cards">
+<a class="card" href="dashboard.html">
+<span class="tag" style="background:var(--p1)">Your tool</span>
+<h2>The Dashboard</h2>
+<p>Add each learner's site to read their public progress, see who's stuck, and record your gate passes (Pass / Revise / Blocked) and written reviews — kept private in your browser.</p>
+<span class="go">Open the dashboard →</span>
+</a>
+<a class="card" href="playbook.html">
+<span class="tag" style="background:var(--p3)">Reference</span>
+<h2>The Playbook</h2>
+<p>The same 20-week plan your learners follow, so you can check a week's mission and gate criteria while you review.</p>
+<span class="go">Open the playbook →</span>
+</a>
+</div>
+
+<div class="note">
+<h3>How to track a learner</h3>
+<ol>
+<li>Ask each learner for their site link (<code>https://&lt;them&gt;.github.io/&lt;repo&gt;/</code>).</li>
+<li>Open the dashboard, paste the link under <b>Add a learner</b>, and tap Add. You can also paste <code>username/repo</code>.</li>
+<li>Tap <b>Refresh all</b> any time to pull their latest published progress.</li>
+<li>Record gate passes and reviews in the dashboard — they stay in your browser and are never sent to the learner.</li>
+</ol>
+</div>
+
+<footer>Host this on your own GitHub Pages, or run it on a local web server. You see each learner as of their last published update. See README.md for details.</footer>
+</div>
+</body>
+</html>

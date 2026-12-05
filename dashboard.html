@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mentor Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Light-only. The mentor adds each learner's site, reads their public progress.json, and records gate passes + notes privately in this browser (never published). */
+:root{color-scheme:light;
+--bg:#F4F6FA;--surface:#FFFFFF;--ink:#1B2430;--muted:#5A6676;--line:#E2E6EE;--soft:#EDF0F6;
+--amber:#B45309;--amberbg:#FBEFD8;--ambtx:#6E3A08;--ok:#0F766E;--okbg:#D8F0EC;--bad:#B91C1C;--badbg:#FBE3E1;--link:#1D4ED8;
+--p1:#0F766E;--p2:#0E7490;--p3:#1D4ED8;--p4:#4338CA;--p5:#6D28D9;--p6:#7E22CE;--p7:#A21CAF;--onp:#FFFFFF;--btn:#1D4ED8;--onbtn:#FFFFFF;
+--head:'Space Grotesk','Inter',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding-block:24px 64px}
+h1,h2,h3{font-family:var(--head);margin:0;letter-spacing:-0.01em}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.top h1{font-size:26px}
+.sub{color:var(--muted);font-size:14px;margin:4px 0 0}
+a{color:var(--link)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,tr:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:20px;display:flex;flex-direction:column;gap:14px}
+.panel h2{font-size:19px}
+label{font-weight:600;font-size:13px;display:block;margin-bottom:4px}
+input[type=text],input[type=url],select,textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.addrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.addrow>div{flex:1 1 320px;min-width:0}
+.btn{background:var(--btn);color:var(--onbtn);border:0;border-radius:10px;padding:12px 18px;font:600 15px var(--body);cursor:pointer;min-height:44px}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px}
+.msg{font-size:13px;min-height:18px}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.help{font-size:13px;color:var(--muted)}
+.srcs{display:flex;flex-direction:column;gap:6px}
+.src{display:flex;gap:10px;align-items:center;font-size:13px;background:var(--soft);border-radius:8px;padding:8px 10px}
+.src span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.src .state{flex:0 0 auto;font-weight:600}
+.src .state.ok{color:var(--ok)}.src .state.bad{color:var(--bad)}
+.src button{border:0;background:none;color:var(--bad);font-weight:600;cursor:pointer;flex:0 0 auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tile b{display:block;font-family:var(--head);font-size:32px;line-height:1}
+.tile span{font-size:13px;color:var(--muted)}
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-top:16px}
+table{border-collapse:collapse;width:100%;min-width:680px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600}
+tr.lr{cursor:pointer}tr.lr:hover td,tr.lr.sel td{background:var(--soft)}
+.nm{font-weight:600;min-width:120px}
+.mini{display:flex;gap:2px}
+.mini i{width:11px;height:20px;border-radius:3px;border:1px solid var(--line);background:var(--surface);display:block}
+.mini i.s1{background:var(--amber);border-color:var(--amber)}
+.pill{border-radius:999px;font-size:12px;font-weight:700;padding:2px 10px;background:var(--badbg);color:var(--bad)}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--muted);margin-top:16px}
+.empty h2{color:var(--ink);font-size:19px;margin-bottom:6px}
+.wkrow{display:grid;grid-template-columns:64px 1fr;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.wkrow:last-child{border-bottom:0}
+.ev a{color:var(--ok);word-break:break-all}
+.row{display:flex;flex-wrap:wrap;gap:16px}.row>*{flex:1 1 260px;min-width:0}
+.gates{display:flex;flex-wrap:wrap;gap:8px}
+.g{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
+.g.Pass{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.g.Revise{background:var(--amberbg);color:var(--ambtx);border-color:var(--amber)}
+.g.Blocked{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
+.note{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<div>
+<h1>Mentor Dashboard</h1>
+<p class="sub">Reads each learner's public progress. Your gate passes and notes stay private in this browser.</p>
+</div>
+<button type="button" class="btn ghost" id="refresh">Refresh all</button>
+</div>
+
+<div class="panel">
+<h2>Add a learner</h2>
+<p class="help">Paste the learner's published site. Any of these work: their Pages URL (<code>https://name.github.io/data-builder/</code>), the direct <code>progress.json</code> link, or just <code>username/repo</code>.</p>
+<div class="addrow">
+<div><label for="url">Learner site or progress.json URL</label><input type="text" id="url" placeholder="https://aditi.github.io/data-builder/"></div>
+<button type="button" class="btn" id="addbtn">Add learner</button>
+</div>
+<div class="msg" id="msg"></div>
+<div class="srcs" id="srcs"></div>
+</div>
+
+<div class="tiles" id="tiles"></div>
+<div id="tableWrap"></div>
+<div class="panel" id="detail" hidden></div>
+</div>
+
+<script>
+(function(){
+var TH=['Meet the data world','Tame messy data','Ask SQL anything','Think in probabilities','Prove it with an experiment','Predict something real','Make it better, honestly','Explain, forecast, segment','Build the pipe','Model and test','Run it on a schedule','Go big','Teach a network','Retrieval over your data','Agents you can trust','Package it','Watch it','Find and scope','Build or deliver','Prove it'];
+var PHW=[[1,3],[4,5],[6,8],[9,12],[13,15],[16,17],[18,20]];
+var GATES={3:'G1',5:'G2',8:'G3',12:'G4',15:'G5',17:'G6',20:'G7'};
+var GL=['G1','G2','G3','G4','G5','G6','G7'];
+var NAMES=['Not Started','In Progress','Completed'];
+var PC=['--p1','--p2','--p3','--p4','--p5','--p6','--p7'];
+function phase(w){for(var i=0;i<7;i++)if(w>=PHW[i][0]&&w<=PHW[i][1])return i;return 0}
+function $(i){return document.getElementById(i)}
+function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function clr(e){while(e.firstChild)e.removeChild(e.firstChild)}
+function safeUrl(u){return typeof u==='string'&&/^https:\/\//i.test(u)?u:''}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+var sources=[];    // list of normalized progress.json URLs
+var data={};       // url -> {name,weeks,ts,updated} last good fetch
+var state={};      // url -> 'ok'|'err'|'loading'
+var verdicts={};   // url -> {gates:{},notes:{}}
+var sel=null;
+
+(function(){
+ try{var s=JSON.parse(lsGet('dash_sources')||'[]');if(Array.isArray(s))sources=s}catch(e){}
+ try{var d=JSON.parse(lsGet('dash_data')||'{}');if(d&&typeof d==='object')data=d}catch(e){}
+ try{var v=JSON.parse(lsGet('dash_verdicts')||'{}');if(v&&typeof v==='object')verdicts=v}catch(e){}
+})();
+function saveSrc(){lsSet('dash_sources',JSON.stringify(sources))}
+function saveData(){lsSet('dash_data',JSON.stringify(data))}
+function saveV(){lsSet('dash_verdicts',JSON.stringify(verdicts))}
+
+function norm(u){
+ u=(u||'').trim();if(!u)return '';
+ if(/^[\w.-]+\/[\w.-]+$/.test(u)){var p=u.split('/');return 'https://'+p[0]+'.github.io/'+p[1]+'/progress.json'}
+ if(!/^https?:\/\//i.test(u))u='https://'+u;
+ u=u.replace(/^http:/,'https:');
+ if(!/\.json(\?|$)/i.test(u))u=u.replace(/\/+$/,'')+'/progress.json';
+ return u;
+}
+function wk(d,n){return (d&&d.weeks&&d.weeks[n])||{s:0,link:'',note:'',stuck:false}}
+function completed(d){var c=0;for(var n=1;n<=20;n++)if(wk(d,n).s===2)c++;return c}
+function stuckWeeks(d){var a=[];for(var n=1;n<=20;n++)if(wk(d,n).stuck&&wk(d,n).s!==2)a.push(n);return a}
+
+function fetchOne(url){
+ state[url]='loading';
+ return fetch(url+(url.indexOf('?')<0?'?':'&')+'t='+Date.now(),{cache:'no-store'})
+  .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+  .then(function(j){
+    if(!j||typeof j!=='object'||typeof j.weeks!=='object')throw new Error('bad shape');
+    data[url]=j;state[url]='ok';saveData();
+  })
+  .catch(function(e){state[url]='err';});
+}
+function refreshAll(){
+ if(!sources.length){render();return}
+ $('refresh').textContent='Refreshing...';
+ Promise.all(sources.map(fetchOne)).then(function(){$('refresh').textContent='Refresh all';render()});
+}
+
+$('addbtn').onclick=function(){
+ var u=norm($('url').value);
+ if(!u){bad('Enter a URL or username/repo.');return}
+ if(sources.indexOf(u)>=0){bad('That learner is already added.');return}
+ sources.push(u);saveSrc();$('url').value='';
+ $('msg').className='msg';$('msg').textContent='Added. Fetching...';
+ fetchOne(u).then(function(){
+   if(state[u]==='ok'){$('msg').className='msg ok';$('msg').textContent='Loaded '+(data[u].name||'learner')+'.';}
+   else{$('msg').className='msg bad';$('msg').textContent='Added, but could not read progress.json yet. It may not be published. Refresh later.';}
+   render();
+ });
+};
+$('url').addEventListener('keydown',function(e){if(e.key==='Enter')$('addbtn').click()});
+$('refresh').onclick=refreshAll;
+function bad(m){$('msg').className='msg bad';$('msg').textContent=m}
+
+function render(){
+ // sources list
+ var sc=$('srcs');clr(sc);
+ sources.forEach(function(u){
+  var row=mk('div','src');
+  var nm=(data[u]&&data[u].name)||u;
+  row.appendChild(mk('span','',nm));
+  var st=state[u]||(data[u]?'ok':'');
+  var se=mk('span','state '+(st==='ok'?'ok':st==='err'?'bad':''),st==='ok'?'ok':st==='err'?'unreachable':st==='loading'?'...':'');
+  row.appendChild(se);
+  var rm=mk('button','','Remove');rm.type='button';rm.onclick=function(){var i=sources.indexOf(u);if(i>=0)sources.splice(i,1);delete data[u];delete state[u];delete verdicts[u];if(sel===u)sel=null;saveSrc();saveData();saveV();render()};
+  row.appendChild(rm);sc.appendChild(row);
+ });
+ // tiles + table
+ var t=$('tiles'),tw=$('tableWrap');clr(t);clr(tw);
+ var loaded=sources.filter(function(u){return data[u]});
+ if(!loaded.length){$('detail').hidden=true;var em=mk('div','empty');em.appendChild(mk('h2','','No learner data yet'));em.appendChild(mk('div','','Add a learner above. Once they publish progress.json to their repo, it shows here.'));tw.appendChild(em);return}
+ var list=loaded.map(function(u){return {url:u,d:data[u]}});
+ var avg=list.reduce(function(a,x){return a+completed(x.d)},0)/list.length;
+ var stuck=list.filter(function(x){return stuckWeeks(x.d).length}).length;
+ var gp=0;Object.keys(verdicts).forEach(function(k){var g=(verdicts[k]&&verdicts[k].gates)||{};GL.forEach(function(q){if(g[q]==='Pass')gp++})});
+ [['Learners',list.length],['Avg weeks done',avg.toFixed(1)],['Asking for help',stuck],['Gates passed',gp]].forEach(function(x){var d=mk('div','tile');d.appendChild(mk('b','',x[1]));d.appendChild(mk('span','',x[0]));t.appendChild(d)});
+ var wrap=mk('div','tbl'),table=mk('table'),hr=mk('tr');
+ ['Learner','Weeks 1-20','Done','Gates','Help','Updated'].forEach(function(h){hr.appendChild(mk('th','',h))});table.appendChild(hr);
+ list.sort(function(a,b){return completed(b.d)-completed(a.d)}).forEach(function(x){
+  var tr=mk('tr','lr'+(x.url===sel?' sel':''));
+  tr.appendChild(mk('td','nm',x.d.name||'Learner'));
+  var c2=mk('td'),mini=mk('div','mini');
+  for(var n=1;n<=20;n++){var d=wk(x.d,n),i=mk('i','s'+d.s);i.title='Week '+n+': '+NAMES[d.s];if(d.s===2)i.style.background='var('+PC[phase(n)]+')';mini.appendChild(i)}
+  c2.appendChild(mini);tr.appendChild(c2);
+  tr.appendChild(mk('td','',completed(x.d)+'/20'));
+  var gv=(verdicts[x.url]&&verdicts[x.url].gates)||{},gc=GL.filter(function(q){return gv[q]==='Pass'}).length;
+  tr.appendChild(mk('td','',gc+'/7'));
+  var sw=stuckWeeks(x.d),c5=mk('td');if(sw.length)c5.appendChild(mk('span','pill','Wk '+sw.join(', ')));tr.appendChild(c5);
+  tr.appendChild(mk('td','',x.d.updated?new Date(x.d.updated).toLocaleDateString():(x.d.ts?new Date(x.d.ts).toLocaleDateString():'-')));
+  tr.tabIndex=0;tr.onclick=function(){sel=x.url;render()};tr.onkeydown=function(e){if(e.key==='Enter'){sel=x.url;render()}};
+  table.appendChild(tr);
+ });
+ wrap.appendChild(table);tw.appendChild(wrap);detail();
+}
+function detail(){
+ var p=$('detail');var d=data[sel];
+ if(!d){p.hidden=true;return}
+ if(p.contains(document.activeElement)&&p.dataset.u===sel)return;
+ p.hidden=false;p.dataset.u=sel;clr(p);
+ p.appendChild(mk('h2','',(d.name||'Learner')+' · evidence and feedback'));
+ var any=false;
+ for(var n=1;n<=20;n++){var w=wk(d,n);if(w.s===0&&!w.link&&!w.note&&!w.stuck)continue;any=true;
+  var r=mk('div','wkrow');r.appendChild(mk('b','','Week '+n));var c=mk('div');
+  c.appendChild(mk('div','',TH[n-1]+' · '+NAMES[w.s]+(w.stuck?' · asking for help':'')));
+  if(safeUrl(w.link)){var ad=mk('div','ev');var a=mk('a','',w.link);a.href=w.link;a.target='_blank';a.rel='noopener';ad.appendChild(a);c.appendChild(ad)}
+  else if(w.link){c.appendChild(mk('div','help','Link ignored (must start with https://)'))}
+  if(w.note)c.appendChild(mk('div','',w.note));
+  var ci=document.createElement('input');ci.type='text';ci.placeholder='Your private review for week '+n;ci.setAttribute('aria-label','Private review week '+n);ci.style.marginTop='6px';
+  ci.value=(verdicts[sel]&&verdicts[sel].notes&&verdicts[sel].notes[n])||'';
+  (function(n,ci){ci.onchange=function(){vset(function(v){v.notes=v.notes||{};v.notes[n]=ci.value})}})(n,ci);
+  c.appendChild(ci);r.appendChild(c);p.appendChild(r);
+ }
+ if(!any)p.appendChild(mk('div','help','Nothing logged yet.'));
+ p.appendChild(mk('h2','','Gate verdicts (private to you)'));
+ var gr=mk('div','row');gr.style.display='grid';gr.style.gridTemplateColumns='repeat(auto-fit,minmax(128px,1fr))';
+ GL.forEach(function(q){var box=mk('div');var l=mk('label','',q);l.htmlFor='gv'+q;var s=document.createElement('select');s.id='gv'+q;
+  ['Pending','Pass','Revise','Blocked'].forEach(function(o){var op=mk('option','',o);op.value=o;s.appendChild(op)});
+  s.value=((verdicts[sel]&&verdicts[sel].gates)||{})[q]||'Pending';
+  s.onchange=function(){vset(function(v){v.gates=v.gates||{};v.gates[q]=s.value})};box.appendChild(l);box.appendChild(s);gr.appendChild(box)});
+ p.appendChild(gr);
+ var gl=mk('div','gates');GL.forEach(function(q){var st=((verdicts[sel]&&verdicts[sel].gates)||{})[q]||'Pending';gl.appendChild(mk('span','g '+st,q+' · '+st))});p.appendChild(gl);
+}
+function vset(fn){var v=verdicts[sel]||{gates:{},notes:{}};fn(v);verdicts[sel]=v;saveV();render()}
+
+render();refreshAll();
+})();
+</script>
+</body>
+</html>
